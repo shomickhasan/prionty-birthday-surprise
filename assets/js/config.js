@@ -1,5 +1,20 @@
 window.SURPRISE_CONFIG = Object.freeze({
   recipient: "Prionty Apu",
+  heart: {
+    passcode: "prionty",
+    heading: "Some secrets have only one key.",
+    description: "কিছু তালা খুলতে চাবি লাগে, আর কিছু তালা খুলতে শুধু একটি নামই যথেষ্ট।",
+    placeholder: "Enter the secret passcode",
+    button: "Unlock the Heart",
+    hint: "A name that makes this day special.",
+    retry: "চাবিটা তো আপনার নামেই লুকিয়ে আছে!",
+    unlockedHeading: "Heart Unlocked!",
+    unlockedMessage: "কী অদ্ভুত, একটা নামেই খুলে গেল এতগুলো অনুভূতির দরজা!",
+    welcome: "Welcome, Prionty Apu.",
+    revealAt: 3050,
+    unlockDuration: 5650,
+    reducedMotionDuration: 2300
+  },
   birthday: {
     display: "03 DECEMBER 2026",
     short: "03 December 2026",
@@ -61,42 +76,34 @@ window.SURPRISE_CONFIG = Object.freeze({
     wishButton: "Make a Wish",
     countdown: ["৩", "২", "১"],
     countdownInterval: 760,
+    candleInterval: 360,
     smokeDelay: 1250
   },
   celebration: {
-    date: "03 December 2026",
     message: "আপনার জীবনের প্রতিটি দিন সুন্দর হোক, প্রতিটি স্বপ্ন পূরণ হোক, আর আপনার মুখের হাসিটা সবসময় এমনই থাকুক।",
     continue: "The Surprise Isn't Over Yet..."
   },
-  reaction: {
-    prompt: "আচ্ছা প্রিয়ন্তী আপু, Surprise-টা কেমন লাগছে?",
-    options: [
-      {
-        label: "অনেক সুন্দর হয়েছে!",
-        response: "এটা শুনে সত্যিই খুব ভালো লাগল, Prionty Apu! আপনার এই হাসিটুকুই ছিল সারপ্রাইজের সবচেয়ে সুন্দর অংশ।"
-      },
-      {
-        label: "ভালোই তো!",
-        response: "‘ভালোই তো’—এটাও দারুণ রিভিউ! আপনার জন্য ছোট্ট এই আয়োজনটা ভালো লেগেছে জেনে খুশি হলাম।"
-      },
-      {
-        label: "এত কষ্ট করার কী দরকার ছিল?",
-        response: "কোনো কষ্টই হয়নি, Prionty Apu—আপনার বিশেষ দিনটাকে একটু সুন্দর করে তুলতেই এই ছোট্ট আয়োজন।"
-      }
-    ],
-    continue: "একটা ছোট্ট নোট আছে →"
-  },
   letter: {
     openButton: "Open Letter",
-    body: "প্রিয় Prionty Apu,\n\nআপনার জন্মদিনে রইল অনেক আন্তরিক শুভেচ্ছা। নতুন বছরটি আপনার জন্য বয়ে আনুক সুস্থতা, আনন্দ আর প্রিয় মানুষদের সঙ্গে সুন্দর অনেক মুহূর্ত।\n\nআপনার প্রতিটি নতুন সকাল হোক আশায় ভরা, আর প্রতিটি ছোট্ট সাফল্য এনে দিক বড় একটুখানি হাসি।",
-    signoff: "অনেক শুভকামনায়,\nআপনার এই ছোট্ট সারপ্রাইজ",
+    openDelay: 860,
+    title: "কিছু অপ্রকাশিত শব্দের অপেক্ষায়...",
+    body: [
+      "প্রিয়ন্তী আপু,",
+      "আপনার ডিকশনারিটা একদিন পড়ে শোনাবেন?",
+      "সব শব্দের অর্থ বোধহয় অভিধানে লেখা থাকে না। কিছু শব্দের অর্থ লুকিয়ে থাকে মানুষের নীরবতায়, কিছু অসমাপ্ত বাক্যে, আর কিছু বলতে গিয়েও থেমে যাওয়া কথায়।",
+      "আপনার সেই না-বলা শব্দগুলোর গল্প শুনতে আমার ভীষণ মন চায়।",
+      "কৌতূহল থেকে নয়, কোনো অধিকারবোধ থেকেও নয়; কেবল একজন মনোযোগী শ্রোতা হয়ে।",
+      "কোনো একদিন, আপনার ইচ্ছে হলে, খুলে বসবেন আপনার অপ্রকাশিত শব্দের অভিধান।",
+      "আমি অপেক্ষায় থাকব—শব্দের অর্থ জানার জন্য নয়, শব্দের আড়ালে থাকা মানুষটিকে একটু বুঝতে পারার জন্য।"
+    ].join("\n\n"),
+    signoff: "",
     continue: "শেষের শুভেচ্ছাটা দেখি →"
   },
   ending: {
     replay: "Replay Experience"
   },
   motion: {
-    stageTransition: 620,
+    stageTransition: 650,
     matrixDuration: 1550,
     portraitReveal: 3300,
     typingCharacterDelay: 39,

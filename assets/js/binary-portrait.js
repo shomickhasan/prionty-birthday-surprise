@@ -21,7 +21,6 @@
   let completedGeneration = 0;
   let activeCallbacks = {};
   let imageReady = false;
-  let imageFailed = false;
 
   function loadImage() {
     if (!imageLoad) {
@@ -229,16 +228,24 @@
     });
   }
 
-  async function start(callbacks) {
+  function stop() {
     generation += 1;
-    const runId = generation;
     if (animationFrame) window.cancelAnimationFrame(animationFrame);
     animationFrame = 0;
+    imageReady = false;
+    activeCallbacks = {};
+    glyphs.length = 0;
+    portraitSparks.length = 0;
+    columns.length = 0;
+    matrixContext.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  }
+
+  async function start(callbacks) {
+    stop();
+    const runId = generation;
     activeCallbacks = callbacks || {};
     animationStartedAt = null;
-    imageReady = false;
     portraitContext.clearRect(0, 0, width, height);
-    matrixContext.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
     const loaded = await loadImage();
     if (runId !== generation) return;
@@ -274,5 +281,5 @@
   new ResizeObserver(resize).observe(portraitCanvas);
   window.addEventListener("resize", resize, { passive: true });
 
-  window.BinaryPortrait = { start: start };
+  window.BinaryPortrait = { start: start, stop: stop };
 }());

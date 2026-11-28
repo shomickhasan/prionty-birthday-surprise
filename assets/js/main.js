@@ -3,6 +3,7 @@
 
   const config = window.SURPRISE_CONFIG;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches || config.motion.reducedMotion;
+  document.documentElement.classList.toggle("reduced-motion", reduceMotion);
   const elements = {
     terminalLines: document.getElementById("terminal-lines"),
     progressFill: document.getElementById("progress-fill"),
@@ -31,28 +32,30 @@
     portraitContinueLabel: document.getElementById("portrait-continue-label"),
     wishButton: document.getElementById("wish-button"),
     wishCountdown: document.getElementById("wish-countdown"),
-    reactionTitle: document.getElementById("reaction-title"),
-    reactionList: document.getElementById("reaction-list"),
-    reactionPanel: document.getElementById("reaction-panel"),
-    reactionCopy: document.getElementById("reaction-copy"),
-    reactionContinueLabel: document.getElementById("reaction-continue-label"),
     celebrationDate: document.getElementById("celebration-date"),
     celebrationMessage: document.getElementById("celebration-message"),
     celebrationContinueLabel: document.getElementById("celebration-continue-label"),
     openLetterButton: document.getElementById("open-letter-button"),
+    envelopeScene: document.getElementById("envelope-scene"),
     letterReveal: document.getElementById("letter-reveal"),
+    letterHeading: document.getElementById("letter-heading"),
     letterBody: document.getElementById("letter-body"),
     letterSignoff: document.getElementById("letter-signoff"),
     letterContinueLabel: document.getElementById("letter-continue-label"),
     replayExperienceLabel: document.getElementById("replay-experience-label")
   };
 
-  let currentStage = document.getElementById("stage-loading");
+  const heartStage = document.getElementById("stage-heart");
+  const heartGate = window.HeartGate.initialize(heartStage, config.heart, reduceMotion, function () {
+    navigateTo("stage-loading");
+  });
+  let currentStage = heartStage;
   let transitionLocked = false;
   let loadingTimeouts = [];
   let typingTimeouts = [];
   let loadingStartedAt = 0;
   let loadingInterval = 0;
+  let letterTimer = 0;
 
   function clearTimers(timers) {
     timers.forEach(window.clearTimeout);
@@ -71,47 +74,43 @@
     elements.replayLabel.textContent = config.portrait.replay;
     elements.portraitContinueLabel.textContent = config.portrait.continue;
     document.getElementById("wish-button-label").textContent = config.cake.wishButton;
-    elements.celebrationDate.textContent = config.celebration.date;
+    elements.celebrationDate.textContent = config.birthday.short;
     elements.celebrationMessage.textContent = config.celebration.message;
     elements.celebrationContinueLabel.textContent = config.celebration.continue;
-    elements.reactionTitle.textContent = config.reaction.prompt;
-    elements.reactionContinueLabel.textContent = config.reaction.continue;
     document.getElementById("open-letter-label").textContent = config.letter.openButton;
+    elements.letterHeading.textContent = config.letter.title;
     elements.letterBody.textContent = config.letter.body;
     elements.letterSignoff.textContent = config.letter.signoff;
+    elements.letterSignoff.hidden = !config.letter.signoff;
     elements.letterContinueLabel.textContent = config.letter.continue;
     elements.replayExperienceLabel.textContent = config.ending.replay;
     document.querySelector(".welcome-coordinate span:last-child").textContent = config.birthday.numeric;
 
-    function appendOptions(target, options, onSelect) {
-      options.forEach(function (option, index) {
-        const button = document.createElement("button");
-        const number = document.createElement("span");
-        const label = document.createElement("span");
-        button.className = "answer-option";
-        button.type = "button";
-        button.setAttribute("aria-pressed", "false");
-        number.className = "answer-number";
-        number.textContent = String(index + 1).padStart(2, "0");
-        label.className = "answer-copy";
-        label.textContent = option.label;
-        button.append(number, label);
-        button.addEventListener("click", function () {
-          onSelect(index, button);
-        });
-        target.appendChild(button);
+    config.question.options.forEach(function (option, index) {
+      const button = document.createElement("button");
+      const number = document.createElement("span");
+      const label = document.createElement("span");
+      button.className = "answer-option";
+      button.type = "button";
+      button.setAttribute("aria-pressed", "false");
+      number.className = "answer-number";
+      number.setAttribute("aria-hidden", "true");
+      number.textContent = String(index + 1).padStart(2, "0");
+      label.className = "answer-copy";
+      label.textContent = option.label;
+      button.append(number, label);
+      button.addEventListener("click", function () {
+        selectAnswer(index, button);
       });
-    }
-
-    appendOptions(elements.answerList, config.question.options, selectAnswer);
-    appendOptions(elements.reactionList, config.reaction.options, selectReaction);
+      elements.answerList.appendChild(button);
+    });
   }
 
-  function resetChoice(target, panel) {
-    target.querySelectorAll(".answer-option").forEach(function (button) {
+  function resetChoice() {
+    elements.answerList.querySelectorAll(".answer-option").forEach(function (button) {
       button.setAttribute("aria-pressed", "false");
     });
-    panel.hidden = true;
+    elements.responsePanel.hidden = true;
   }
 
   function setProgress(value, caption) {
@@ -160,48 +159,60 @@
   }
 
   function navigateTo(stageId) {
-    if (transitionLocked) return;
+    if (transitionLocked) return false;
     const nextStage = document.getElementById(stageId);
-    if (!nextStage || nextStage === currentStage) return;
+    if (!nextStage || nextStage === currentStage) return false;
     transitionLocked = true;
     window.clearInterval(loadingInterval);
     clearTimers(loadingTimeouts);
 
     const previousStage = currentStage;
     window.BirthdayCelebration.leave(previousStage.id);
+    if (previousStage.id === "stage-portrait") {
+      window.BinaryPortrait.stop?.();
+      clearTimers(typingTimeouts);
+    }
+    if (previousStage.id === "stage-letter") window.clearTimeout(letterTimer);
+    if (previousStage.contains(document.activeElement)) document.activeElement.blur();
+    previousStage.inert = true;
     previousStage.classList.remove("is-active");
     previousStage.classList.add("is-leaving");
     previousStage.setAttribute("aria-hidden", "true");
     nextStage.hidden = false;
     nextStage.setAttribute("aria-hidden", "false");
+    nextStage.inert = true;
     currentStage = nextStage;
 
     window.requestAnimationFrame(function () {
       nextStage.classList.add("is-active");
+      window.scrollTo(0, 0);
       if (stageId === "stage-portrait") startPortrait();
       if (stageId === "stage-cake") {
         elements.wishButton.disabled = false;
         elements.wishCountdown.textContent = "";
       }
-      if (stageId === "stage-celebration" || stageId === "stage-ending") {
-        window.BirthdayCelebration.enter(stageId);
-      }
-    });
+      const hasCelebrationSky = stageId === "stage-celebration" || stageId === "stage-ending";
+      window.AmbientParticles?.setPaused(hasCelebrationSky);
+      if (hasCelebrationSky) window.BirthdayCelebration.enter(stageId);
 
-    const transitionDuration = reduceMotion ? 20 : config.motion.stageTransition;
-    window.setTimeout(function () {
-      previousStage.classList.remove("is-leaving");
-      previousStage.hidden = true;
-      transitionLocked = false;
-      if (stageId === "stage-question" || stageId === "stage-reaction") {
-        const firstOption = nextStage.querySelector(".answer-option");
-        if (firstOption) firstOption.focus({ preventScroll: true });
-      }
-    }, transitionDuration);
+      window.setTimeout(function () {
+        previousStage.classList.remove("is-leaving");
+        previousStage.hidden = true;
+        transitionLocked = false;
+        nextStage.inert = false;
+        const focusTarget = nextStage.querySelector("h1");
+        if (focusTarget) {
+          focusTarget.tabIndex = -1;
+          focusTarget.focus({ preventScroll: true });
+        }
+        if (stageId === "stage-loading") startLoading();
+      }, reduceMotion ? 0 : config.motion.stageTransition);
+    });
 
     if (stageId === "stage-welcome") {
       setProgress(100, "READY");
     }
+    return true;
   }
 
   function selectAnswer(index, selectedButton) {
@@ -211,16 +222,6 @@
     elements.responseCopy.textContent = config.question.options[index].response;
     elements.responsePanel.hidden = false;
     document.getElementById("continue-button").focus({ preventScroll: true });
-  }
-
-  function selectReaction(index, selectedButton) {
-    elements.reactionList.querySelectorAll(".answer-option").forEach(function (button) {
-      button.setAttribute("aria-pressed", String(button === selectedButton));
-    });
-    elements.reactionCopy.textContent = config.reaction.options[index].response;
-    elements.reactionPanel.className = "response-panel reaction-response response-tone-" + index;
-    elements.reactionPanel.hidden = false;
-    document.getElementById("reaction-continue").focus({ preventScroll: true });
   }
 
   function clearTyping() {
@@ -262,6 +263,7 @@
         elements.birthdayLine.classList.remove("birthday-pop");
         void elements.birthdayLine.offsetWidth;
         elements.birthdayLine.classList.add("birthday-pop");
+        revealPortraitContinue();
       }, reduceMotion ? 0 : config.motion.birthdayMessageDelay));
     });
   }
@@ -272,14 +274,10 @@
     elements.portraitContinue.hidden = true;
     elements.portraitContinue.classList.remove("is-revealed");
     window.BinaryPortrait.start({
-      onComplete: function () {
-        revealPortraitContinue();
-        revealBirthdayCopy();
-      },
+      onComplete: revealBirthdayCopy,
       onError: function () {
         elements.portraitFallback.textContent = config.portrait.fallback;
         elements.portraitFallback.hidden = false;
-        revealPortraitContinue();
         revealBirthdayCopy();
       }
     });
@@ -309,38 +307,35 @@
     });
   });
   document.getElementById("celebration-continue").addEventListener("click", function () {
-    navigateTo("stage-reaction");
-  });
-  document.getElementById("reaction-continue").addEventListener("click", function () {
     navigateTo("stage-letter");
   });
   elements.openLetterButton.addEventListener("click", function () {
-    document.getElementById("envelope-scene").classList.add("is-open");
-    elements.openLetterButton.hidden = true;
-    elements.letterReveal.hidden = false;
-    document.getElementById("letter-continue").focus({ preventScroll: true });
+    elements.openLetterButton.disabled = true;
+    elements.envelopeScene.classList.add("is-open");
+    letterTimer = window.setTimeout(function () {
+      elements.openLetterButton.setAttribute("aria-expanded", "true");
+      elements.openLetterButton.hidden = true;
+      elements.letterReveal.hidden = false;
+      elements.letterHeading.focus();
+    }, reduceMotion ? 0 : config.letter.openDelay);
   });
   document.getElementById("letter-continue").addEventListener("click", function () {
     navigateTo("stage-ending");
   });
   document.getElementById("replay-experience").addEventListener("click", function () {
-    clearTimers(typingTimeouts);
-    clearTimers(loadingTimeouts);
-    window.clearInterval(loadingInterval);
+    if (!navigateTo("stage-heart")) return;
+    heartGate.reset();
     window.BirthdayCelebration.reset();
     clearTyping();
     elements.terminalLines.replaceChildren();
-    elements.responsePanel.hidden = true;
-    elements.reactionPanel.hidden = true;
+    setProgress(0, "INITIALIZING");
     elements.letterReveal.hidden = true;
+    elements.openLetterButton.disabled = false;
     elements.openLetterButton.hidden = false;
-    document.getElementById("envelope-scene").classList.remove("is-open");
-    resetChoice(elements.answerList, elements.responsePanel);
-    resetChoice(elements.reactionList, elements.reactionPanel);
-    navigateTo("stage-loading");
-    startLoading();
+    elements.openLetterButton.setAttribute("aria-expanded", "false");
+    elements.envelopeScene.classList.remove("is-open");
+    resetChoice();
   });
 
   initializeCopy();
-  startLoading();
 }());

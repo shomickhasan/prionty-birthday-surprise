@@ -10,6 +10,8 @@
   let height = 0;
   let pixelRatio = 1;
   let frameId = 0;
+  let paused = reduceMotion;
+  let pageHidden = false;
 
   function resize() {
     pixelRatio = Math.min(window.devicePixelRatio || 1, config.portrait.maxDevicePixelRatio);
@@ -32,14 +34,14 @@
     }
 
     particles.length = config.motion.ambientParticleCount;
-    draw(0);
+    draw(performance.now(), false);
   }
 
-  function draw(time) {
+  function draw(time, advance = true) {
     context.clearRect(0, 0, width, height);
     for (const particle of particles) {
       const shimmer = reduceMotion ? 1 : 0.72 + Math.sin(time * 0.0007 + particle.phase) * 0.28;
-      particle.y += reduceMotion ? 0 : particle.drift;
+      if (advance) particle.y += particle.drift;
       if (particle.y > height + 2) particle.y = -2;
       if (particle.y < -2) particle.y = height + 2;
       context.beginPath();
@@ -50,12 +52,37 @@
       context.fill();
     }
 
-    if (!reduceMotion) frameId = window.requestAnimationFrame(draw);
   }
 
+  function animate(time) {
+    draw(time);
+    frameId = window.requestAnimationFrame(animate);
+  }
+
+  function syncAnimation() {
+    if (paused || pageHidden) {
+      window.cancelAnimationFrame(frameId);
+      frameId = 0;
+    } else if (!frameId) {
+      frameId = window.requestAnimationFrame(animate);
+    }
+  }
+
+  window.AmbientParticles = {
+    setPaused: function (value) {
+      paused = reduceMotion || value;
+      syncAnimation();
+    }
+  };
   window.addEventListener("resize", resize, { passive: true });
   resize();
+  syncAnimation();
   window.addEventListener("pagehide", function () {
-    if (frameId) window.cancelAnimationFrame(frameId);
-  }, { once: true });
+    pageHidden = true;
+    syncAnimation();
+  });
+  window.addEventListener("pageshow", function () {
+    pageHidden = false;
+    syncAnimation();
+  });
 }());
