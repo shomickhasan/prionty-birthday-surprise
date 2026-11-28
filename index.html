@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d12">
+  <meta name="description" content="A small, interactive birthday surprise for Prionty Apu.">
+  <title>A little surprise for Prionty Apu</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/phase-two.css">
+  <script defer src="assets/js/config.js"></script>
+  <script defer src="assets/js/particles.js"></script>
+  <script defer src="assets/js/binary-portrait.js"></script>
+  <script defer src="assets/js/celebration.js"></script>
+  <script defer src="assets/js/main.js"></script>
+</head>
+<body>
+  <canvas class="universe" id="universe" aria-hidden="true"></canvas>
+  <canvas class="matrix-canvas" id="matrix-canvas" aria-hidden="true"></canvas>
+  <canvas class="celebration-canvas" id="celebration-canvas" aria-hidden="true"></canvas>
+  <div class="page-noise" aria-hidden="true"></div>
+  <div class="corner-mark" aria-hidden="true"><span>P</span><i></i><span>03</span></div>
+  <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">Sound: Off</button>
+
+  <main class="experience" id="experience">
+    <section class="stage loading-stage is-active" id="stage-loading" aria-labelledby="loading-title">
+      <div class="loading-card">
+        <p class="eyebrow"><span class="status-light"></span> A QUIET LITTLE PROCESS</p>
+        <h1 class="terminal-title" id="loading-title">Preparing a moment<span class="cursor">_</span></h1>
+        <div class="terminal-window" aria-live="polite" aria-atomic="false">
+          <div class="terminal-top"><span></span><span></span><span></span><small>surprise.exe</small></div>
+          <ol class="terminal-lines" id="terminal-lines"></ol>
+          <div class="progress-track" role="progressbar" aria-label="Preparing your surprise" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span class="progress-fill" id="progress-fill"></span>
+          </div>
+          <p class="progress-caption"><span id="progress-caption">INITIALIZING</span><span id="progress-value">00%</span></p>
+        </div>
+        <p class="loading-footnote">No rush. Some things are worth a moment.</p>
+      </div>
+    </section>
+
+    <section class="stage welcome-stage" id="stage-welcome" aria-labelledby="welcome-title" hidden aria-hidden="true">
+      <div class="welcome-content">
+        <p class="eyebrow reveal-item">A NOTE FROM THE UNIVERSE</p>
+        <p class="date-line reveal-item" id="welcome-date"></p>
+        <span class="ornament reveal-item" aria-hidden="true"><i></i><b>✳</b><i></i></span>
+        <h1 class="welcome-title reveal-item" id="welcome-title"></h1>
+        <div class="welcome-copy">
+          <p class="reveal-item" id="welcome-line-one"></p>
+          <p class="reveal-item" id="welcome-line-two"></p>
+          <p class="reveal-item welcome-emphasis" id="welcome-line-three"></p>
+        </div>
+        <button class="button button-primary reveal-item" id="begin-button" type="button">
+          <span id="begin-label"></span><span class="button-arrow" aria-hidden="true">↗</span>
+        </button>
+        <p class="welcome-caption reveal-item">MADE WITH A LITTLE EXTRA THOUGHT</p>
+      </div>
+      <div class="welcome-coordinate" aria-hidden="true"><span>23° 48′ N</span><i></i><span>03 / 12 / 26</span></div>
+    </section>
+
+    <section class="stage question-stage" id="stage-question" aria-labelledby="question-title" hidden aria-hidden="true">
+      <div class="question-content">
+        <p class="eyebrow">A SMALL QUESTION, PRIONTY APU</p>
+        <span class="question-index" aria-hidden="true">01 <i></i> 03</span>
+        <h1 id="question-title"></h1>
+        <p class="question-subtitle">যেটা মনে হয়, সেটাই বেছে নিন। কোনো ভুল উত্তর নেই।</p>
+        <div class="answer-list" id="answer-list" role="group" aria-label="Choose an answer"></div>
+        <div class="response-panel" id="response-panel" aria-live="polite" aria-atomic="true" hidden>
+          <span class="response-spark" aria-hidden="true">✳</span>
+          <p id="response-copy"></p>
+          <button class="button button-primary" id="continue-button" type="button">
+            <span id="continue-label"></span><span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+        <p class="stage-footnote">YOUR ANSWER JUST CHANGES THE WAY WE GET THERE</p>
+      </div>
+    </section>
+
+    <section class="stage portrait-stage" id="stage-portrait" aria-labelledby="portrait-heading" hidden aria-hidden="true">
+      <div class="portrait-content">
+        <div class="portrait-heading">
+          <p class="eyebrow">A LITTLE DIGITAL MAGIC</p>
+          <h1 id="portrait-heading">A portrait, in <span>0s</span> &amp; <span>1s</span></h1>
+          <p class="portrait-intro">Every little detail found its place.</p>
+        </div>
+        <div class="portrait-frame">
+          <span class="frame-corner frame-top-left" aria-hidden="true"></span>
+          <span class="frame-corner frame-top-right" aria-hidden="true"></span>
+          <canvas id="portrait-canvas" class="portrait-canvas" role="img" aria-label="A portrait of Prionty Apu formed from binary digits"></canvas>
+          <p class="portrait-fallback" id="portrait-fallback" hidden></p>
+          <span class="frame-corner frame-bottom-left" aria-hidden="true"></span>
+          <span class="frame-corner frame-bottom-right" aria-hidden="true"></span>
+        </div>
+        <div class="portrait-message" aria-live="polite">
+          <p class="typed-line" id="typed-line"></p>
+          <p class="birthday-line" id="birthday-line"></p>
+        </div>
+        <div class="portrait-actions">
+          <button class="button button-quiet" id="replay-button" type="button">
+            <span aria-hidden="true">↻</span> <span id="replay-label"></span>
+          </button>
+          <button class="button button-quiet" id="portrait-continue-button" type="button" hidden>
+            <span aria-hidden="true">→</span> <span id="portrait-continue-label"></span>
+          </button>
+          <p class="portrait-signoff">WITH WARM WISHES, ALWAYS</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage cake-stage" id="stage-cake" aria-labelledby="cake-title" hidden aria-hidden="true">
+      <div class="cake-content">
+        <p class="eyebrow">A WISH, JUST FOR YOU</p>
+        <h1 id="cake-title">Prionty Apu, it's time to make a wish!</h1>
+        <p class="cake-instruction">চোখ বন্ধ করে মনে মনে সুন্দর একটা ইচ্ছা করুন।</p>
+        <div class="cake-scene" aria-label="A layered birthday cake with three candles">
+          <div class="cake-glow"></div>
+          <div class="cake">
+            <div class="cake-candles" aria-hidden="true">
+              <span class="candle"><i class="candle-flame"></i><i class="candle-smoke"></i></span>
+              <span class="candle"><i class="candle-flame"></i><i class="candle-smoke"></i></span>
+              <span class="candle"><i class="candle-flame"></i><i class="candle-smoke"></i></span>
+            </div>
+            <div class="cake-top"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="cake-layer cake-layer-top"><span></span><span></span><span></span><span></span></div>
+            <div class="cake-layer cake-layer-middle"><span></span><span></span><span></span><span></span></div>
+            <div class="cake-layer cake-layer-bottom"><span></span><span></span><span></span><span></span></div>
+            <div class="cake-plate"><i></i></div>
+          </div>
+          <div class="cake-dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <p class="wish-countdown" id="wish-countdown" aria-live="polite"></p>
+        <button class="button button-primary wish-button" id="wish-button" type="button">
+          <span id="wish-button-label"></span><span aria-hidden="true">✨</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="stage celebration-stage" id="stage-celebration" aria-labelledby="celebration-title" hidden aria-hidden="true">
+      <div class="celebration-content">
+        <p class="eyebrow celebration-eyebrow">A SKY FULL OF WISHES FOR PRIONTY APU</p>
+        <span class="celebration-ornament" aria-hidden="true">✦　✧　✦</span>
+        <h1 id="celebration-title">Happy Birthday,<br><span>Prionty Apu!</span></h1>
+        <p class="celebration-date" id="celebration-date"></p>
+        <p class="celebration-message" id="celebration-message"></p>
+        <button class="button button-primary celebration-continue" id="celebration-continue" type="button">
+          <span id="celebration-continue-label"></span><span aria-hidden="true">↗</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="stage reaction-stage" id="stage-reaction" aria-labelledby="reaction-title" hidden aria-hidden="true">
+      <div class="question-content reaction-content">
+        <p class="eyebrow">ONE LAST LITTLE QUESTION, PRIONTY APU</p>
+        <span class="question-index" aria-hidden="true">02 <i></i> 03</span>
+        <h1 id="reaction-title"></h1>
+        <p class="question-subtitle">যেটা সত্যি মনে হয়, নিশ্চিন্তে সেটাই বলুন।</p>
+        <div class="answer-list" id="reaction-list" role="group" aria-label="আপনার উত্তর বেছে নিন"></div>
+        <div class="response-panel reaction-response" id="reaction-panel" aria-live="polite" aria-atomic="true" hidden>
+          <span class="response-spark" aria-hidden="true">✳</span>
+          <p id="reaction-copy"></p>
+          <button class="button button-primary" id="reaction-continue" type="button">
+            <span id="reaction-continue-label"></span><span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+        <p class="stage-footnote">THANK YOU FOR SHARING THE MOMENT</p>
+      </div>
+    </section>
+
+    <section class="stage letter-stage" id="stage-letter" aria-labelledby="letter-title" hidden aria-hidden="true">
+      <div class="letter-content">
+        <p class="eyebrow">A SMALL KEEPSAKE</p>
+        <h1 id="letter-title">A Little Note, Just for You.</h1>
+        <div class="envelope-scene" id="envelope-scene">
+          <div class="envelope" aria-hidden="true">
+            <div class="letter-paper"></div>
+            <div class="envelope-back"></div>
+            <div class="envelope-front"></div>
+            <div class="envelope-flap"></div>
+            <div class="wax-seal">P</div>
+          </div>
+          <span class="envelope-particle envelope-particle-one" aria-hidden="true">✧</span>
+          <span class="envelope-particle envelope-particle-two" aria-hidden="true">✦</span>
+        </div>
+        <button class="button button-primary open-letter-button" id="open-letter-button" type="button">
+          <span id="open-letter-label"></span><span aria-hidden="true">✉</span>
+        </button>
+        <article class="letter-reveal" id="letter-reveal" hidden>
+          <p class="letter-kicker">FOR PRIONTY APU</p>
+          <p class="letter-body" id="letter-body"></p>
+          <p class="letter-signoff" id="letter-signoff"></p>
+          <button class="button button-primary" id="letter-continue" type="button">
+            <span id="letter-continue-label"></span><span aria-hidden="true">↗</span>
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <section class="stage ending-stage" id="stage-ending" aria-labelledby="ending-title" hidden aria-hidden="true">
+      <div class="ending-content">
+        <span class="ending-star" aria-hidden="true">✧</span>
+        <p class="eyebrow">A QUIET WISH TO CARRY WITH YOU</p>
+        <h1 id="ending-title">May your happiness always outshine the stars.</h1>
+        <span class="ending-ornament" aria-hidden="true"><i></i>✦<i></i></span>
+        <p class="ending-signoff">Happy Birthday Once Again, Prionty Apu!</p>
+        <button class="button button-primary" id="replay-experience" type="button">
+          <span id="replay-experience-label"></span><span aria-hidden="true">↻</span>
+        </button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
